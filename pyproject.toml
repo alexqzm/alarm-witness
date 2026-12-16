@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "alarm-witness"
+version = "0.1.0"
+description = "Свидетельства для разметки предупреждений статического анализатора (ГОСТ Р 71207-2024)"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+[project.scripts]
+alarm-witness = "alarm_witness.cli:main"
+
+[tool.setuptools]
+packages = ["alarm_witness"]
+
+[tool.setuptools.package-data]
+alarm_witness = ["data/*.json", "data/*.c", "data/*.qls"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

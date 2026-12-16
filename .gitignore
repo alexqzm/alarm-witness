@@ -19,7 +19,13 @@ leak-*
 timeout-*
 oom-*
 /work/
-results/
+# Рабочие файлы прогонов; в репозиторий попадают только свидетельства, сводки и отчёты
+results/**/codeql/
+results/**/warnings.local.jsonl
+results/juliet/warnings.jsonl
+results/juliet/S*/*
+!results/juliet/S*/evidence.jsonl
+results/*.log
 *.sarif.tmp
 
 # LLM call logs with secrets, local config
@@ -30,3 +36,5 @@ results/
 .idea/
 .vscode/
 .DS_Store
+third_party/
+results/juliet/testcases.json

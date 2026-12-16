@@ -1,0 +1,22 @@
+# Набор запросов CodeQL для alarm-witness: security-and-quality плюс запросы
+# по классам ГОСТ Р 71207-2024, которые в стандартный набор не входят из-за низкой точности.
+- import: codeql-suites/cpp-security-and-quality.qls
+  from: codeql/cpp-queries
+- queries: .
+  from: codeql/cpp-queries
+  include:
+    query path:
+      - Security/CWE/CWE-190/ArithmeticTainted.ql
+      - Security/CWE/CWE-190/IntegerOverflowTainted.ql
+      - Security/CWE/CWE-190/ArithmeticWithExtremeValues.ql
+      - Security/CWE/CWE-190/ArithmeticUncontrolled.ql
+      - Security/CWE/CWE-191/UnsignedDifferenceExpressionComparedZero.ql
+      - Security/CWE/CWE-129/ImproperArrayIndexValidation.ql
+      - Security/CWE/CWE-457/ConditionallyUninitializedVariable.ql
+      - Critical/MemoryNeverFreed.ql
+      - Critical/MemoryMayNotBeFreed.ql
+      - Critical/MissingNullTest.ql
+      - Critical/NotInitialised.ql
+      - Likely Bugs/Memory Management/UninitializedLocal.ql
+      - experimental/Security/CWE/CWE-369/DivideByZeroUsingReturnValue.ql
+      - experimental/Security/CWE/CWE-190/IfStatementAdditionOverflow.ql

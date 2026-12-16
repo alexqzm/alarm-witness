@@ -1,0 +1,11 @@
+{"version": "2.1.0", "runs": [{"tool": {"driver": {"name": "clang"}}, "results": [
+ {"ruleId": "core.DivideZero", "message": {"text": "Division by a tainted value, possibly zero"},
+  "locations": [{"physicalLocation": {"artifactLocation": {"uri": "file:///src/a.c"}, "region": {"startLine": 43, "startColumn": 5}}}],
+  "codeFlows": [{"threadFlows": [{"locations": [
+    {"location": {"physicalLocation": {"artifactLocation": {"uri": "file:///src/a.c"}, "region": {"startLine": 30}}}},
+    {"location": {"physicalLocation": {"artifactLocation": {"uri": "file:///src/a.c"}, "region": {"startLine": 43}}}}]}]}]},
+ {"ruleId": "unix.Malloc", "message": {"text": "Potential leak of memory pointed to by 'data'"},
+  "locations": [{"physicalLocation": {"artifactLocation": {"uri": "a.c"}, "region": {"startLine": 50}}}]},
+ {"ruleId": "deadcode.DeadStores", "message": {"text": "Value stored to 'data' is never read"},
+  "locations": [{"physicalLocation": {"artifactLocation": {"uri": "file:///src/a.c"}, "region": {"startLine": 58}}}]}
+]}]}
