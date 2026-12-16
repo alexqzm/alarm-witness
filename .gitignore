@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+
+# C/C++ build output
+build/
+out/
+*.o
+*.a
+*.so
+
+# Fuzzing and analysis artifacts
+crash-*
+leak-*
+timeout-*
+oom-*
+/work/
+results/
+*.sarif.tmp
+
+# LLM call logs with secrets, local config
+.env
+*.local.json
+
+# Editors / OS
+.idea/
+.vscode/
+.DS_Store
