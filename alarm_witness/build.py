@@ -21,6 +21,12 @@ UBSAN_COND = "undefined,integer,implicit-conversion"
 
 VARIANTS: dict[str, dict] = {
     "afl": {"cc": "afl-clang-fast", "flags": ["-fsanitize=address"], "env": {"AFL_QUIET": "1"}},
+    # Этап 2: условие предупреждения как цель фаззера. Нарушение условия (UBSan) останавливает
+    # программу, поэтому AFL++ сохраняет такой вход как падение, даже если он не дал нового покрытия.
+    "afl_cond": {"cc": "afl-clang-fast", "flags": [f"-fsanitize=address,{UBSAN_COND}", "-fno-sanitize-recover=all"],
+                 "env": {"AFL_QUIET": "1"}},
+    # Сборки для CmpLog (подстановка значений из сравнений во вход): решают «магические» значения.
+    "afl_cmplog": {"cc": "afl-clang-fast", "flags": [], "env": {"AFL_QUIET": "1", "AFL_LLVM_CMPLOG": "1"}},
     "cov": {"cc": "clang", "flags": ["-fprofile-instr-generate", "-fcoverage-mapping"]},
     "crash": {"cc": "clang", "flags": ["-fsanitize=address"]},
     "cond": {"cc": "clang", "flags": [f"-fsanitize=address,{UBSAN_COND}", f"-fsanitize-recover={UBSAN_COND}"]},

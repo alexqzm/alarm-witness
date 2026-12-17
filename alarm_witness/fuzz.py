@@ -16,6 +16,26 @@ SEEDS = {
 }
 
 
+# Словарь граничных значений по классу предупреждения: границы целых типов в десятичной записи.
+# Не зависит от конкретной программы: строится только из класса INT/BUF/DIV0 (ГОСТ Р 71207).
+CLASS_DICT = {
+    "INT": ["127", "128", "-128", "-129", "255", "256", "32767", "32768", "-32768", "-32769", "65535", "65536",
+            "2147483647", "2147483648", "-2147483648", "-2147483649", "4294967295", "4294967296",
+            "9223372036854775807", "-9223372036854775808", "18446744073709551615", "-1", "0"],
+    "BUF": ["-1", "0", "9", "10", "11", "99", "100", "101", "255", "256", "65535", "2147483647"],
+    "DIV0": ["0", "-0", "00"],
+}
+
+
+def write_dict(path: Path, classes: set[str]) -> Path | None:
+    tokens = sorted({t for c in classes for t in CLASS_DICT.get(c, [])})
+    if not tokens:
+        return None
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("".join(f'"{t}"\n' for t in tokens))
+    return path
+
+
 def write_seeds(d: Path, seed_set: str) -> Path:
     d.mkdir(parents=True, exist_ok=True)
     for i, s in enumerate(SEEDS[seed_set]):
@@ -23,15 +43,21 @@ def write_seeds(d: Path, seed_set: str) -> Path:
     return d
 
 
-def afl(exe: Path, seeds: Path, out: Path, seconds: int) -> list[Path]:
-    """Запустить afl-fuzz на заданное время и вернуть все входы: начальные, очередь, падения."""
+def afl(exe: Path, seeds: Path, out: Path, seconds: int, cmplog: Path | None = None,
+        dictionary: Path | None = None) -> list[Path]:
+    """Запустить afl-fuzz на заданное время и вернуть все входы: начальные, очередь, падения.
+
+    cmplog - отдельная сборка с AFL_LLVM_CMPLOG для подстановки значений из сравнений (-c).
+    """
     env = dict(os.environ, AFL_NO_UI="1", AFL_SKIP_CPUFREQ="1", AFL_QUIET="1",
                AFL_I_DONT_CARE_ABOUT_MISSING_CRASHES="1", AFL_NO_AFFINITY="1",
                AFL_SKIP_CRASHES="1", AFL_FAST_CAL="1", AFL_NO_STARTUP_CALIBRATION="1",
-               ASAN_OPTIONS="detect_leaks=0:abort_on_error=1:symbolize=0")
+               ASAN_OPTIONS="detect_leaks=0:abort_on_error=1:symbolize=0",
+               UBSAN_OPTIONS="halt_on_error=1:abort_on_error=1:symbolize=0")
     if not (out / "default" / "queue").exists():
+        extra = (["-c", str(cmplog)] if cmplog else []) + (["-x", str(dictionary)] if dictionary else [])
         subprocess.run(["afl-fuzz", "-i", str(seeds), "-o", str(out), "-V", str(seconds), "-t", "1000",
-                        "-m", "none", "--", str(exe)], env=env, capture_output=True, timeout=seconds + 120)
+                        "-m", "none", *extra, "--", str(exe)], env=env, capture_output=True, timeout=seconds + 120)
     inputs = sorted(seeds.iterdir())
     for sub in ("queue", "crashes", "hangs"):
         d = out / "default" / sub

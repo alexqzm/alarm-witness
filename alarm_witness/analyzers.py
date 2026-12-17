@@ -45,8 +45,16 @@ def run_gcc(src: Path, cflags: list[str]) -> list[Warning]:
 
 def run_cppcheck(src: Path, cflags: list[str]) -> list[Warning]:
     """Cppcheck 2.13 не выдаёт SARIF; XML v2 переводится в те же записи."""
-    # С путями -I к поддержке Juliet cppcheck перестаёт находить ошибки, поэтому передаются только -D.
-    incs = [f for f in cflags if f.startswith("-D")]
+    # С путями -I к поддержке Juliet (testcasesupport) cppcheck перестаёт находить ошибки в тестах,
+    # поэтому этот путь не передаётся; остальные -I и все -D передаются.
+    incs, it = [], iter(cflags)
+    for f in it:
+        if f == "-I":
+            d = next(it)
+            if not d.rstrip("/").endswith("testcasesupport"):
+                incs += ["-I", d]
+        elif f.startswith("-D") or (f.startswith("-I") and not f.rstrip("/").endswith("testcasesupport")):
+            incs.append(f)
     p = _run(["cppcheck", "--enable=warning,portability", "--inconclusive", "--xml", "-q",
               "--suppress=missingIncludeSystem", *incs, str(src)])
     out: list[Warning] = []

@@ -1,0 +1,114 @@
+{
+ "levels_line": {
+  "crash": {
+   "true": 1051,
+   "false": 97,
+   "true_levels": {
+    "N1": 587,
+    "P4": 432,
+    "U": 32
+   },
+   "false_levels": {
+    "N1": 87,
+    "U": 10
+   },
+   "dangerous": 587,
+   "confirmed": 432,
+   "false_confirmed": 0,
+   "false_negative_evidence": 87
+  },
+  "cond": {
+   "true": 1051,
+   "false": 97,
+   "true_levels": {
+    "P3": 428,
+    "P4": 430,
+    "N1": 161,
+    "U": 32
+   },
+   "false_levels": {
+    "N1": 79,
+    "P3": 8,
+    "U": 10
+   },
+   "dangerous": 161,
+   "confirmed": 858,
+   "false_confirmed": 8,
+   "false_negative_evidence": 79
+  }
+ },
+ "levels": {
+  "crash": {
+   "true": 1051,
+   "false": 97,
+   "true_levels": {
+    "N1": 585,
+    "P4": 440,
+    "U": 26
+   },
+   "false_levels": {
+    "N1": 87,
+    "U": 10
+   },
+   "dangerous": 585,
+   "confirmed": 440,
+   "false_confirmed": 0,
+   "false_negative_evidence": 87
+  },
+  "cond": {
+   "true": 1051,
+   "false": 97,
+   "true_levels": {
+    "P3": 492,
+    "P4": 438,
+    "N1": 95,
+    "U": 26
+   },
+   "false_levels": {
+    "N1": 79,
+    "P3": 8,
+    "U": 10
+   },
+   "dangerous": 95,
+   "confirmed": 930,
+   "false_confirmed": 8,
+   "false_negative_evidence": 79
+  }
+ },
+ "levels_function": {
+  "crash": {
+   "true": 1051,
+   "false": 97,
+   "true_levels": {
+    "N1": 549,
+    "P4": 496,
+    "U": 6
+   },
+   "false_levels": {
+    "N1": 97
+   },
+   "dangerous": 549,
+   "confirmed": 496,
+   "false_confirmed": 0,
+   "false_negative_evidence": 97
+  },
+  "cond": {
+   "true": 1051,
+   "false": 97,
+   "true_levels": {
+    "P3": 482,
+    "P4": 493,
+    "N1": 70,
+    "U": 6
+   },
+   "false_levels": {
+    "N1": 89,
+    "P3": 8
+   },
+   "dangerous": 70,
+   "confirmed": 975,
+   "false_confirmed": 8,
+   "false_negative_evidence": 89
+  }
+ }
+}

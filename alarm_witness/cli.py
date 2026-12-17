@@ -15,7 +15,8 @@ def _cmd_analyze(a: argparse.Namespace) -> None:
 
 def _cmd_evidence(a: argparse.Namespace) -> None:
     from .pipeline import evidence
-    print(evidence(Path(a.juliet), Path(a.out), a.seeds, seconds=a.seconds, jobs=a.jobs, limit=a.limit))
+    print(evidence(Path(a.juliet), Path(a.out), a.seeds, seconds=a.seconds, jobs=a.jobs, limit=a.limit,
+                   fuzzer=a.fuzzer, run=a.run))
 
 
 def _cmd_report(a: argparse.Namespace) -> None:
@@ -38,6 +39,21 @@ def _cmd_replay(a: argparse.Namespace) -> None:
     sys.exit(0 if replay(Path(a.out), a.seeds, a.fingerprint, a.oracle) else 1)
 
 
+def _cmd_stage2(a: argparse.Namespace) -> None:
+    from .report2 import juliet_causes, juliet_table, libpng_table
+    out = Path(a.out)
+    print("# Этап 2: сводные таблицы\n")
+    print("## Juliet, вариант потока 01: истинные предупреждения в bad-половинах, читающих stdin\n")
+    print(juliet_table(out / "juliet") + "\n")
+    best = out / "juliet" / "F_cond_cmplog_dict_60_S0"
+    if (best / "evidence.jsonl").exists():
+        print("### Причины оставшихся N1 (условие как цель + CmpLog + словарь, 60 с)\n")
+        print(juliet_causes(out / "juliet", best.name) + "\n")
+    if (out / "libpng").exists():
+        print("## libpng из Magma\n")
+        print(libpng_table(out / "libpng"))
+
+
 def main(argv: list[str] | None = None) -> None:
     p = argparse.ArgumentParser(prog="alarm-witness", description=__doc__)
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -56,6 +72,8 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("--seconds", type=int, default=60)
     s.add_argument("--jobs", type=int, default=4)
     s.add_argument("--limit", type=int)
+    s.add_argument("--fuzzer", default="plain", choices=["plain", "cmplog", "cond", "cond_cmplog", "cond_cmplog_dict"])
+    s.add_argument("--run", help="имя каталога прогона (по умолчанию как --seeds)")
     s.set_defaults(fn=_cmd_evidence)
 
     s = sub.add_parser("report", help="сводные таблицы")
@@ -76,6 +94,10 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("--seeds", default="S0")
     s.add_argument("--oracle", default="cond", choices=["crash", "cond"])
     s.set_defaults(fn=_cmd_replay)
+
+    s = sub.add_parser("stage2", help="сводные таблицы этапа 2")
+    s.add_argument("--out", default="results")
+    s.set_defaults(fn=_cmd_stage2)
 
     a = p.parse_args(argv)
     a.fn(a)

@@ -1,0 +1,51 @@
+{
+ "canaries": [
+  {
+   "bug": "PNG006",
+   "file": "png.c",
+   "line": 620
+  },
+  {
+   "bug": "PNG002",
+   "file": "pngerror.c",
+   "line": 955
+  },
+  {
+   "bug": "PNG007",
+   "file": "pngrtran.c",
+   "line": 1967
+  },
+  {
+   "bug": "PNG003",
+   "file": "pngrutil.c",
+   "line": 992
+  },
+  {
+   "bug": "PNG001",
+   "file": "pngrutil.c",
+   "line": 3189
+  },
+  {
+   "bug": "PNG004",
+   "file": "pngrutil.c",
+   "line": 3480
+  },
+  {
+   "bug": "PNG005",
+   "file": "pngrutil.c",
+   "line": 4645
+  }
+ ],
+ "triggered": {
+  "PNG003": "a0d8b31b3e852252"
+ },
+ "inputs": 913,
+ "covered_canaries": [
+  "PNG006",
+  "PNG007",
+  "PNG003",
+  "PNG001",
+  "PNG004",
+  "PNG005"
+ ]
+}

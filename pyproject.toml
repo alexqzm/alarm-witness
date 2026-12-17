@@ -21,7 +21,7 @@ alarm-witness = "alarm_witness.cli:main"
 packages = ["alarm_witness"]
 
 [tool.setuptools.package-data]
-alarm_witness = ["data/*.json", "data/*.c", "data/*.qls"]
+alarm_witness = ["data/*.json", "data/*.c", "data/*.h", "data/*.qls"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -25,6 +25,21 @@ results/**/warnings.local.jsonl
 results/juliet/warnings.jsonl
 results/juliet/S*/*
 !results/juliet/S*/evidence.jsonl
+results/juliet/F_*/*
+!results/juliet/F_*/evidence.jsonl
+results/juliet/bin/
+results/juliet-flows/*
+!results/juliet-flows/F_*/
+results/juliet-flows/F_*/*
+!results/juliet-flows/F_*/evidence.jsonl
+!results/juliet-flows/report*.md
+!results/juliet-flows/summary*.json
+results/libpng/*
+!results/libpng/*_2700/
+results/libpng/*_2700/*
+!results/libpng/*_2700/evidence.jsonl
+!results/libpng/*_2700/magma.json
+!results/stage2/
 results/*.log
 *.sarif.tmp
 

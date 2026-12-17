@@ -18,10 +18,11 @@ def _analyze_one(args: tuple[str, list[str]]) -> list[dict]:
     return [w.to_dict() for w in analyze_file(Path(path), flags, ["clang-sa", "gcc-analyzer", "cppcheck"])]
 
 
-def analyze(root: Path, out: Path, jobs: int = 4, cwes: list[int] | None = None, codeql: bool = True) -> Path:
+def analyze(root: Path, out: Path, jobs: int = 4, cwes: list[int] | None = None, codeql: bool = True,
+            flows: tuple[str, ...] = ("01",)) -> Path:
     """Запустить анализаторы на отобранных тестах и сохранить все предупреждения (warnings.jsonl)."""
     out.mkdir(parents=True, exist_ok=True)
-    tcs = juliet.select(root, cwes)
+    tcs = juliet.select(root, cwes, flows)
     flags = juliet.cflags(root)
     warnings: list[Warning] = []
     partial = out / "warnings.local.jsonl"
@@ -108,13 +109,18 @@ def _target_job(args: dict) -> list[dict]:
     root = Path(args["root"])
     half = args["half"]
     work = Path(args["work"]) / f"{src.stem}.{half}"
-    bins = Path(args["work"]) / "bin"
+    bins = Path(args.get("bins") or Path(args["work"]) / "bin")
+    fuzzer = args.get("fuzzer", "plain")
     support = juliet.support_dir(root).resolve()
     exes = {v: B.build(src, support, half, v, bins) for v in ("cov", "crash", "cond", "msan")}
     seeds = F.write_seeds(work / "seeds", args["seed_set"])
     if args["reads_stdin"] and args["seconds"] > 0:
-        afl_exe = B.build(src, support, half, "afl", bins)
-        inputs = F.afl(afl_exe, seeds, work / "afl", args["seconds"]) if afl_exe else sorted(seeds.iterdir())
+        afl_exe = B.build(src, support, half, "afl_cond" if fuzzer.startswith("cond") else "afl", bins)
+        cmplog = B.build(src, support, half, "afl_cmplog", bins) if "cmplog" in fuzzer else None
+        dct = F.write_dict(work / "class.dict", {w["warning"]["gost_class"] for w in args["warnings"]}) \
+            if "dict" in fuzzer else None
+        inputs = F.afl(afl_exe, seeds, work / "afl", args["seconds"], cmplog, dct) if afl_exe \
+            else sorted(seeds.iterdir())
     else:
         inputs = sorted(seeds.iterdir())
     # Входы без повторов; сохраняются по хешу, чтобы пакет свидетельства можно было воспроизвести.
@@ -148,7 +154,7 @@ def _target_job(args: dict) -> list[dict]:
                "label": wd["label"], "testcase": src.stem, "cwe": args["cwe"], "half": half,
                "function": w.function, "line": w.line, "reads_stdin": args["reads_stdin"],
                "reached": is_reached, "line_hits": hits.get(w.line, 0), "n_inputs": len(uniq),
-               "seed_set": args["seed_set"], "fuzz_seconds": args["seconds"] if args["reads_stdin"] else 0,
+               "seed_set": args["seed_set"], "fuzzer": fuzzer, "fuzz_seconds": args["seconds"] if args["reads_stdin"] else 0,
                "levels": {}, "levels_line": {}, "levels_function": {}, "witness": {}}
         for oracle in ("crash", "cond"):
             evs = [e for _, e in events[oracle]]
@@ -168,16 +174,26 @@ def _target_job(args: dict) -> list[dict]:
 
 
 def evidence(root: Path, out: Path, seed_set: str = "S0", seconds: int = 60, jobs: int = 4,
-             limit: int | None = None) -> Path:
-    """Свидетельства для всех размеченных предупреждений; результат в <out>/<seed_set>/evidence.jsonl."""
+             limit: int | None = None, fuzzer: str = "plain", run: str | None = None,
+             halves: tuple[str, ...] = ("bad", "good"), stdin_only: bool = False) -> Path:
+    """Свидетельства для размеченных предупреждений; результат в <out>/<run>/evidence.jsonl.
+
+    fuzzer: plain (этап 1: AFL++ с ASan), cond (условие предупреждения как цель),
+    cmplog и cond_cmplog (то же с подстановкой значений из сравнений).
+    run по умолчанию равен seed_set (так названы прогоны этапа 1).
+    """
+    run = run or seed_set
     items = labeled(out)
     groups: dict[tuple[str, str], dict] = {}
     for tc, w, lab in items:
         half = "bad" if lab == "true" else "good"
+        if half not in halves or (stdin_only and not tc.reads_stdin):
+            continue
         key = (str(tc.path), half)
         g = groups.setdefault(key, {"src": str(tc.path), "root": str(root), "half": half, "cwe": tc.cwe,
                                     "reads_stdin": tc.reads_stdin, "seed_set": seed_set, "seconds": seconds,
-                                    "work": str((out / seed_set).resolve()), "warnings": []})
+                                    "fuzzer": fuzzer, "work": str((out / run).resolve()),
+                                    "bins": str((out / "bin").resolve()), "warnings": []})
         g["warnings"].append({"warning": w.to_dict(), "label": lab})
     jobs_list = list(groups.values())[:limit] if limit else list(groups.values())
     # Сначала долгие (с фаззингом), чтобы загрузка ядер была ровнее.
@@ -186,7 +202,7 @@ def evidence(root: Path, out: Path, seed_set: str = "S0", seconds: int = 60, job
     with ProcessPoolExecutor(jobs) as ex:
         for recs in ex.map(_target_job, jobs_list):
             res.extend(recs)
-    path = out / seed_set / "evidence.jsonl"
+    path = out / run / "evidence.jsonl"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("".join(relativize(json.dumps(r, ensure_ascii=False), root) + "\n" for r in res))
     return path

@@ -13,6 +13,7 @@
     "core.CallAndMessage|re:(?i)uninitiali[sz]ed|garbage|undefined": "UNINIT",
     "core.CallAndMessage|re:(?i)null": "NULL",
     "re:core\\.uninitialized\\..*": "UNINIT",
+    "core.UndefinedBinaryOperatorResult|re:(?i)result of the '[/%]' expression": "DIV0",
     "core.UndefinedBinaryOperatorResult": "UNINIT",
     "alpha.unix.cstring.UninitializedRead": "UNINIT",
     "core.NullDereference": "NULL",
